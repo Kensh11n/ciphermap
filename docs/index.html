@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ciphermap: Post-quantum readiness and PCI 12.3.3 crypto inventories for fintech</title>
+<meta name="description" content="Open-source post-quantum readiness scanner and fixed-price PCI DSS 12.3.3 cryptographic inventories for fintech infrastructure teams.">
+<meta property="og:title" content="Ciphermap: know where your cryptography lives">
+<meta property="og:description" content="Fintech homepages are ~93% post-quantum. Their API and login hosts: ~66%. Open-source scanner + fixed-price PCI 12.3.3 crypto inventory.">
+<style>
+  :root{
+    --ink:#0b1220; --ink2:#334155; --mute:#64748b; --line:#e2e8f0; --bg:#fbfcfd; --card:#ffffff;
+    --accent:#0f766e; --accent-ink:#ffffff; --accent-soft:#ecfdf5;
+    --warn:#b45309; --warn-soft:#fffbeb; --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;color:var(--ink);background:var(--bg);line-height:1.6;font-size:16.5px}
+  a{color:var(--accent)}
+  .wrap{max-width:1040px;margin:0 auto;padding:0 24px}
+  nav{position:sticky;top:0;z-index:10;background:rgba(251,252,253,.92);backdrop-filter:saturate(1.4) blur(8px);border-bottom:1px solid var(--line)}
+  nav .wrap{display:flex;align-items:center;justify-content:space-between;height:60px}
+  .brand{font-family:var(--mono);font-weight:700;font-size:18px;letter-spacing:-.02em;color:var(--ink);text-decoration:none}
+  .brand span{color:var(--accent)}
+  .navlinks a{color:var(--ink2);text-decoration:none;margin-left:22px;font-size:14.5px}
+  .navlinks a:hover{color:var(--ink)}
+  .btn{display:inline-block;padding:12px 18px;border-radius:9px;font-weight:600;text-decoration:none;font-size:15px;border:1px solid transparent}
+  .btn-primary{background:var(--accent);color:var(--accent-ink)}
+  .btn-primary:hover{filter:brightness(1.08)}
+  .btn-ghost{border-color:var(--line);color:var(--ink);background:var(--card)}
+  .btn-ghost:hover{border-color:#cbd5e1}
+  header.hero{padding:76px 0 56px}
+  .eyebrow{font-family:var(--mono);font-size:12.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+  h1{font-size:clamp(34px,5.2vw,54px);line-height:1.08;letter-spacing:-.03em;margin:0 0 18px;max-width:820px}
+  .lead{font-size:19px;color:var(--ink2);max-width:700px;margin:0 0 28px}
+  .ctas{display:flex;gap:12px;flex-wrap:wrap}
+  .trust{margin-top:22px;font-size:13.5px;color:var(--mute)}
+  .trust code{font-family:var(--mono);font-size:12.5px;background:#f1f5f9;padding:2px 6px;border-radius:5px}
+  section{padding:64px 0;border-top:1px solid var(--line)}
+  h2{font-size:30px;letter-spacing:-.02em;margin:0 0 10px}
+  .sub{color:var(--ink2);margin:0 0 30px;max-width:720px}
+  .grid2{display:grid;grid-template-columns:1.15fr .85fr;gap:28px;align-items:start}
+  .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:22px}
+  .card h3{margin:0 0 6px;font-size:17px}
+  .card p{margin:0;color:var(--ink2);font-size:15px}
+  /* data viz */
+  .chart{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
+  .row{display:grid;grid-template-columns:150px 1fr;gap:14px;align-items:center;margin:14px 0}
+  .row .lbl{font-size:14px;color:var(--ink2);line-height:1.3}
+  .bars{display:flex;flex-direction:column;gap:5px}
+  .bar{height:14px;border-radius:4px;position:relative}
+  .bar span{position:absolute;right:-48px;top:-3px;font-family:var(--mono);font-size:12.5px;color:var(--ink)}
+  .b-home{background:#99d6cf}
+  .b-prod{background:var(--accent)}
+  .legend{display:flex;gap:18px;font-size:13px;color:var(--mute);margin-bottom:6px}
+  .legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  .callout{background:var(--accent-soft);border:1px solid #a7f3d0;border-radius:14px;padding:22px}
+  .big{font-family:var(--mono);font-size:44px;font-weight:700;letter-spacing:-.03em;line-height:1}
+  .big small{font-size:15px;color:var(--ink2);font-weight:500;letter-spacing:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Inter,sans-serif;margin-left:4px}
+  .stat{margin-bottom:18px}
+  .stat p{margin:6px 0 0;color:var(--ink2);font-size:14.5px}
+  .method{font-size:12.5px;color:var(--mute);margin-top:14px}
+  /* offer */
+  .offer{display:grid;grid-template-columns:1fr 1.25fr;gap:20px}
+  .tier{border:1px solid var(--line);border-radius:16px;padding:26px;background:var(--card);display:flex;flex-direction:column}
+  .tier.main{border:2px solid var(--accent)}
+  .tag{display:inline-block;font-family:var(--mono);font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;padding:3px 9px;border-radius:999px;background:#f1f5f9;color:var(--ink2);margin-bottom:12px;align-self:flex-start}
+  .tier.main .tag{background:var(--accent-soft);color:var(--accent)}
+  .tier h3{font-size:21px;margin:0 0 4px}
+  .price{color:var(--ink2);margin:0 0 16px;font-size:15px}
+  ul.checks{list-style:none;padding:0;margin:0 0 22px;flex:1}
+  ul.checks li{padding-left:26px;position:relative;margin:9px 0;font-size:15px;color:var(--ink2)}
+  ul.checks li::before{content:"";position:absolute;left:2px;top:7px;width:12px;height:7px;border-left:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(-45deg)}
+  .steps{counter-reset:s;display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  .step{counter-increment:s;position:relative;padding-top:42px}
+  .step::before{content:counter(s);position:absolute;top:0;left:0;width:30px;height:30px;border-radius:50%;background:var(--ink);color:#fff;font-family:var(--mono);font-size:14px;display:flex;align-items:center;justify-content:center}
+  .step h3{margin:0 0 6px;font-size:17px}
+  .step p{margin:0;color:var(--ink2);font-size:15px}
+  pre{font-family:var(--mono);font-size:13px;background:#0b1220;color:#d1fae5;padding:14px 16px;border-radius:10px;overflow-x:auto;margin:12px 0 0}
+  table.map{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:15px}
+  table.map th,table.map td{text-align:left;padding:14px 16px;border-bottom:1px solid var(--line);vertical-align:top}
+  table.map th{font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);background:#f8fafc}
+  table.map tr:last-child td{border-bottom:0}
+  .about{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:start}
+  .avatar{width:72px;height:72px;border-radius:50%;background:var(--ink);color:#fff;font-family:var(--mono);font-size:26px;display:flex;align-items:center;justify-content:center}
+  details{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:14px 18px;margin:10px 0}
+  summary{cursor:pointer;font-weight:600}
+  details p{margin:10px 0 2px;color:var(--ink2);font-size:15px}
+  footer{border-top:1px solid var(--line);padding:30px 0 50px;color:var(--mute);font-size:13.5px}
+  footer .wrap{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap}
+  footer a{color:var(--ink2)}
+  @media (max-width:860px){
+    .grid2,.offer,.grid3,.steps{grid-template-columns:1fr}
+    .navlinks a:not(.keep){display:none}
+    .row{grid-template-columns:110px 1fr}
+    .bar span{right:auto;left:calc(100% + 6px)}
+  }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="brand" href="#">cipher<span>map</span></a>
+    <div class="navlinks">
+      <a href="#data">Data</a>
+      <a href="#offer">Offer</a>
+      <a href="#how">How it works</a>
+      <a href="#about">About</a>
+      <a class="keep" href="https://github.com/Kensh11n/ciphermap">GitHub</a>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="eyebrow">Post-quantum readiness · PCI DSS 12.3.3</div>
+    <h1>Know where your cryptography lives before your QSA or bank partner asks.</h1>
+    <p class="lead">Ciphermap is an open-source scanner for TLS endpoints, source code and cloud keys, plus a fixed-price, one-week crypto inventory for fintech infrastructure teams. You run it yourself, and nothing but JSON results leaves your machines.</p>
+    <div class="ctas">
+      <a class="btn btn-primary" href="mailto:ciphermap.security@proton.me?subject=Free%20endpoint%20check%20request&body=Domain%3A%20%0ACompany%3A%20%0A">Request a free endpoint check</a>
+      <a class="btn btn-ghost" href="https://github.com/Kensh11n/ciphermap/blob/main/sample_audit_report.pdf">See a sample report</a>
+    </div>
+    <p class="trust">MIT-licensed · 47 automated tests on Ubuntu &amp; Windows · CycloneDX v1.6 CBOM output · <code>pip install -r requirements.txt</code></p>
+  </div>
+</header>
+
+<section id="data">
+  <div class="wrap">
+    <div class="eyebrow">What the data says</div>
+    <h2>The homepage is post-quantum. The product often isn't.</h2>
+    <p class="sub">CDNs switched on hybrid post-quantum key exchange for marketing sites by default. The hosts that carry customer data and credentials (<code>api.</code>, <code>app.</code>, <code>login.</code>) often run on separate infrastructure that hasn't caught up.</p>
+    <div class="grid2">
+      <div class="chart" role="img" aria-label="Share of hosts negotiating hybrid post-quantum key exchange, homepage vs product hosts, by segment">
+        <div class="legend"><span><i class="b-home"></i>Homepage</span><span><i class="b-prod"></i>Product hosts (app/api/auth/login…)</span></div>
+        <div class="row"><div class="lbl"><strong>Fintech infrastructure</strong></div>
+          <div class="bars"><div class="bar b-home" style="width:calc(92.6% - 50px)"><span>92.6%</span></div><div class="bar b-prod" style="width:calc(66.1% - 50px)"><span>66.1%</span></div></div></div>
+        <div class="row"><div class="lbl">Gov / defense vendors</div>
+          <div class="bars"><div class="bar b-home" style="width:calc(94.1% - 50px)"><span>94.1%</span></div><div class="bar b-prod" style="width:calc(69.7% - 50px)"><span>69.7%</span></div></div></div>
+        <div class="row"><div class="lbl">B2B SaaS &amp; finance (130)</div>
+          <div class="bars"><div class="bar b-home" style="width:calc(91.5% - 50px)"><span>91.5%</span></div><div class="bar b-prod" style="width:calc(73.0% - 50px)"><span>73.0%</span></div></div></div>
+        <div class="row"><div class="lbl">Healthtech</div>
+          <div class="bars"><div class="bar b-home" style="width:calc(95.5% - 50px)"><span>95.5%</span></div><div class="bar b-prod" style="width:calc(87.5% - 50px)"><span>87.5%</span></div></div></div>
+        <div class="row"><div class="lbl">Devtools / infra</div>
+          <div class="bars"><div class="bar b-home" style="width:calc(95.5% - 50px)"><span>95.5%</span></div><div class="bar b-prod" style="width:calc(95.5% - 50px)"><span>95.5%</span></div></div></div>
+        <p class="method">Method: passive TLS 1.3 handshakes offering X25519MLKEM768 (what a browser does), apex plus 12 common product subdomains, wildcard DNS excluded. About 90 companies across four segments plus a 130-domain list, scanned from one location on 7 Dec 2026. Small samples; point-in-time. Aggregate results only; no company is named.</p>
+      </div>
+      <div>
+        <div class="callout">
+          <div class="stat"><div class="big">46% <small>of fintech infrastructure companies</small></div>
+            <p>had a post-quantum homepage but at least one classical product host.</p></div>
+          <div class="stat"><div class="big">~½ <small>of the gaps</small></div>
+            <p>carried Amazon-issued certificates, consistent with load balancers on older security policies. For an ALB, that's often one setting.</p></div>
+          <div class="stat" style="margin-bottom:0"><div class="big">43 <small>product hosts</small></div>
+            <p>were still TLS 1.2-only, which has to be fixed before post-quantum key exchange is even possible.</p></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="offer">
+  <div class="wrap">
+    <div class="eyebrow">Two ways to start</div>
+    <h2>Free check, or the full inventory.</h2>
+    <p class="sub">Both are read-only. Neither needs access to your code, keys or cloud accounts.</p>
+    <div class="offer">
+      <div class="tier">
+        <span class="tag">Free · opt-in</span>
+        <h3>Public endpoint check</h3>
+        <p class="price">One page, within 24 hours of your request.</p>
+        <ul class="checks">
+          <li>Your apex domain and common product hosts (app, api, auth, login…)</li>
+          <li>TLS version and key exchange for each host: hybrid post-quantum or classical</li>
+          <li>A plain-English next step per host (e.g. the exact ALB policy name)</li>
+          <li>Only run when you ask for it</li>
+        </ul>
+        <a class="btn btn-ghost" href="mailto:ciphermap.security@proton.me?subject=Free%20endpoint%20check%20request&body=Domain%3A%20%0ACompany%3A%20%0A">Request the check</a>
+      </div>
+      <div class="tier main">
+        <span class="tag">Fixed price · about one week</span>
+        <h3>PCI 12.3.3 Crypto Inventory &amp; Post-Quantum Readiness Pack</h3>
+        <p class="price">Flat fee quoted up front. 50% to start, 50% on delivery.</p>
+        <ul class="checks">
+          <li><strong>Inventory:</strong> a CycloneDX v1.6 CBOM of cipher suites, protocols, certificates and keys in scope, with purpose and location</li>
+          <li><strong>Review:</strong> prioritized findings, each checked by hand, plus a note on NIST IR 8547 timelines and ML-KEM / ML-DSA status</li>
+          <li><strong>Response strategy:</strong> a written crypto-agility and post-quantum plan with a 30/60/90-day roadmap</li>
+          <li><strong>Fixes:</strong> config changes for your stack (ALB, CloudFront, NGINX, Cloudflare) and a CI check for your repos</li>
+          <li>A questionnaire-ready paragraph for bank partners and enterprise customers, plus a 30-minute walkthrough call</li>
+        </ul>
+        <a class="btn btn-primary" href="mailto:ciphermap.security@proton.me?subject=Crypto%20inventory%20scope%20request">Ask for a scope and price</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="how">
+  <div class="wrap">
+    <div class="eyebrow">How it works</div>
+    <h2>You run it. Nothing sensitive leaves.</h2>
+    <p class="sub">The assessment is customer-run, so there's no IAM role to grant, no code to share and no vendor access to approve.</p>
+    <div class="steps">
+      <div class="step"><h3>Run one command</h3><p>Your engineer runs the open-source collector against your domains, repos and (optionally) one AWS region with a 4-permission read-only policy.</p>
+        <pre>python collect_evidence.py \
+  --domain api.example.com \
+  --repo ./payments-service</pre></div>
+      <div class="step"><h3>Send the ZIP</h3><p>It contains algorithm names, key sizes, certificate metadata and file/line locations, all as plain JSON you can read before sending. No source code, keys, secrets or credentials.</p></div>
+      <div class="step"><h3>Get the pack</h3><p>Within 5 business days: the CBOM, the hand-reviewed report and response strategy, stack-specific fixes and a walkthrough call. Your data is deleted 30 days after delivery.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="pci">
+  <div class="wrap">
+    <div class="eyebrow">Mapped to the requirement</div>
+    <h2>What PCI DSS v4.0.1 requirement 12.3.3 asks for</h2>
+    <p class="sub">Assessed since 31 March 2025. Cipher suites and protocols in use must be documented and reviewed at least every 12 months, covering:</p>
+    <table class="map">
+      <thead><tr><th style="width:44%">12.3.3 element</th><th>What the pack delivers</th></tr></thead>
+      <tbody>
+        <tr><td>An up-to-date inventory of all cipher suites and protocols in use, including purpose and where used</td><td>CycloneDX v1.6 CBOM across public endpoints, repositories and cloud keys in scope</td></tr>
+        <tr><td>Active monitoring of industry trends on their continued viability</td><td>A review section on NIST IR 8547 deprecation timelines, FIPS 203/204/205 status and current guidance</td></tr>
+        <tr><td>A documented strategy to respond to anticipated changes in cryptographic vulnerabilities</td><td>A written crypto-agility and post-quantum response strategy with a 30/60/90-day roadmap</td></tr>
+      </tbody>
+    </table>
+    <p class="method">This is an independent technical assessment designed as supporting documentation. It is not an audit opinion; your QSA decides what evidence they accept.</p>
+  </div>
+</section>
+
+<section id="tool">
+  <div class="wrap">
+    <div class="eyebrow">Open source</div>
+    <h2>The scanner is free to use on its own.</h2>
+    <p class="sub">If you'd rather do it in-house, everything below is MIT-licensed on GitHub.</p>
+    <div class="grid3">
+      <div class="card"><h3>TLS probe</h3><p>Its own TLS 1.3 ClientHello offering X25519MLKEM768, with a key that passes the FIPS 203 check, so results don't depend on your local OpenSSL. Cross-checked against Chrome.</p></div>
+      <div class="card"><h3>Code &amp; keys</h3><p>Python AST plus multi-language patterns. Weak hashes are classified by context (password, signing, HMAC, cache key), and committed private keys are detected.</p></div>
+      <div class="card"><h3>Cloud &amp; CI</h3><p>A read-only AWS KMS/ACM inventory, CycloneDX CBOM output, and a GitHub Actions gate that blocks merges on "Fix Now" findings.</p></div>
+    </div>
+    <p style="margin-top:22px"><a class="btn btn-ghost" href="https://github.com/Kensh11n/ciphermap">View on GitHub →</a></p>
+  </div>
+</section>
+
+<section id="about">
+  <div class="wrap">
+    <div class="eyebrow">Who's behind it</div>
+    <div class="about">
+      <div class="avatar" aria-hidden="true">S</div>
+      <div>
+        <h2 style="margin-bottom:8px">Saketh Raj Bhattiprolu</h2>
+        <p class="sub" style="margin-bottom:12px">Physicist (MS, Northwestern University) with published research in <em>Physical Review C</em>. I build open-source tooling for post-quantum migration, and run Ciphermap assessments independently. You work with me directly, not with a sales team.</p>
+        <p style="margin:0"><a href="https://www.linkedin.com/in/saketh-bhattiprolu-a64654269">LinkedIn</a> · <a href="mailto:ciphermap.security@proton.me">ciphermap.security@proton.me</a> · <a href="https://github.com/Kensh11n/ciphermap">GitHub</a></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <div class="eyebrow">Questions</div>
+    <h2>Straight answers</h2>
+    <details><summary>Why not just use a free scanner?</summary><p>For the raw inventory, you can. Ciphermap itself is free. The pack adds the 12.3.3 write-up, the response strategy, fixes specific to your stack and a human review, delivered in a week.</p></details>
+    <details><summary>Are you a QSA or auditor?</summary><p>No. This is a technical assessment designed as supporting documentation. Your QSA decides what they accept.</p></details>
+    <details><summary>Does recent lattice research mean ML-KEM is broken?</summary><p>The UK NCSC assessed that it does not threaten deployed ML-KEM or ML-DSA. That's why the recommendations use hybrid key exchange (classical + ML-KEM) and keep algorithms configurable rather than betting on one family.</p></details>
+    <details><summary>Should we move our certificates to ML-DSA?</summary><p>Not public web certificates yet: public CAs and browsers don't support them. For internal signing you control, a pilot is reasonable, and AWS KMS already offers ML-DSA keys.</p></details>
+    <details><summary>What happens to our data?</summary><p>You run the scan and choose what JSON to send. It's used only for your report and deleted 30 days after delivery, or sooner on request.</p></details>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span><strong style="font-family:var(--mono);color:var(--ink)">ciphermap</strong> · open source under the MIT license</span>
+    <span><a href="mailto:ciphermap.security@proton.me">Contact</a> · <a href="https://github.com/Kensh11n/ciphermap/security/policy">Security policy</a> · <a href="https://github.com/Kensh11n/ciphermap">GitHub</a></span>
+  </div>
+</footer>
+
+</body>
+</html>
