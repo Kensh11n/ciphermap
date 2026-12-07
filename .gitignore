@@ -1,0 +1,21 @@
+# Never publish scan results, client bundles or private notes
+*.csv
+*.zip
+*.json
+!package.json
+*_PRIVATE*
+
+# Tool outputs
+self_test_results/
+ciphermap-output/
+pqc-radar-output/
+endpoint_check_*.html
+endpoint_check_*.pdf
+.ciphermap/
+pqc-report.txt
+
+# Local environment and caches
+.venv/
+__pycache__/
+.pytest_cache/
+.claude/settings.local.json

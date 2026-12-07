@@ -1,0 +1,84 @@
+name: Ciphermap — Crypto Gatekeeper
+
+# Drop this file into ANY repository at .github/workflows/pqc-gate.yml.
+# It downloads the scanner from the Ciphermap repo at a pinned ref, so the
+# target repository does not need to contain the scanner code.
+#
+# What blocks a merge (exit code 2): "Fix Now" findings only —
+#   RSA < 2048 bits, DES/3DES/RC4, deprecated TLS versions in code,
+#   committed private keys, weak certificates, and MD5/SHA-1 used in a
+#   security-relevant context (password/token/signature/HMAC/auth code).
+# MD5/SHA-1 used as checksums or cache keys are reported but do NOT block.
+# Change FAIL_ON to "warning" for a stricter gate.
+
+on:
+  pull_request:
+    branches: [ main, master ]
+  push:
+    branches: [ main, master ]
+
+permissions:
+  contents: read
+
+env:
+  # The public Ciphermap repository the scanner is downloaded from.
+  CIPHERMAP_REPO: "Kensh11n/ciphermap"
+  # Pin to a tag or commit SHA, never a moving branch, so the gate is reproducible.
+  CIPHERMAP_REF: "v0.8.1"
+  FAIL_ON: "critical"
+
+jobs:
+  pqc-crypto-gate:
+    name: Cryptographic Hygiene & CBOM Gate
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install scanner dependency
+        run: pip install --no-cache-dir "cryptography>=42"
+
+      - name: Locate or fetch Ciphermap scanner
+        id: scanner
+        run: |
+          if [ -f repo_cbom_scan.py ] && [ -f pqc_tiers.py ]; then
+            echo "dir=." >> "$GITHUB_OUTPUT"
+          else
+            mkdir -p .ciphermap
+            for f in repo_cbom_scan.py pqc_tiers.py; do
+              curl -fsSL "https://raw.githubusercontent.com/${CIPHERMAP_REPO}/${CIPHERMAP_REF}/${f}" -o ".ciphermap/${f}"
+            done
+            echo "dir=.ciphermap" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run Ciphermap Repository Scan & Generate CBOM
+        id: scan
+        run: |
+          set +e
+          PYTHONPATH="${{ steps.scanner.outputs.dir }}" python3 "${{ steps.scanner.outputs.dir }}/repo_cbom_scan.py" . \
+            --fail-on "${FAIL_ON}" --cbom-out pqc-cbom.json | tee pqc-report.txt
+          EXIT_CODE=${PIPESTATUS[0]}
+          echo "exit_code=${EXIT_CODE}" >> "$GITHUB_OUTPUT"
+
+          {
+            echo "## Ciphermap — Cryptographic Gate Report"
+            echo '```text'
+            cat pqc-report.txt
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+          exit "${EXIT_CODE}"
+
+      - name: Upload CycloneDX v1.6 CBOM Artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cyclonedx-cbom
+          path: pqc-cbom.json
+          if-no-files-found: warn
